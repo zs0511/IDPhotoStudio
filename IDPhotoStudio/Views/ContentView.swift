@@ -169,7 +169,7 @@ struct ContentView: View {
         return Button { viewModel.selectBackground(color) } label: {
             VStack(spacing: 4) {
                 Circle()
-                    .fill(color.uiColor)
+                    .fill(Color(color.uiColor))
                     .frame(width: 32, height: 32)
                     .overlay(Circle()
                         .stroke(selected ? Color.primary : Color.secondary.opacity(0.3),
