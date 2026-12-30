@@ -60,7 +60,7 @@ enum ImageProcessor {
         return renderer.image { context in
             let flip = CGAffineTransform(translationX: -image.size.width, y: 0)
                 .scaledBy(x: -1, y: 1)
-            context.ctm = context.ctm.concatenating(flip)
+            context.cgContext.concatenate(flip)
             image.draw(in: CGRect(origin: .zero, size: image.size))
         }
     }

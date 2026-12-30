@@ -151,7 +151,12 @@ final class PhotoEditorViewModel: ObservableObject {
 
         let mask: CGImage?
         if document.replaceBackground {
-            let accurate = accurateMask ?? (await ImageProcessor.segmentPerson(in: source, accurate: true))
+            let accurate: CGImage?
+            if let cached = accurateMask {
+                accurate = cached
+            } else {
+                accurate = await ImageProcessor.segmentPerson(in: source, accurate: true)
+            }
             accurateMask = accurate
             mask = accurate
             segmentationAvailable = accurate != nil
@@ -187,9 +192,7 @@ final class PhotoEditorViewModel: ObservableObject {
     func saveToPhotos() async {
         guard let data = exportedData else { return }
         do {
-            try await PhotoLibrarySaver.save(data: data,
-                                             filename: exportedFileName,
-                                             mimeType: document.exportFormat.mimeType)
+            try await PhotoLibrarySaver.save(data: data, filename: exportedFileName)
             toastMessage = "已保存到相册"
             UINotificationFeedbackGenerator().notificationOccurred(.success)
         } catch {

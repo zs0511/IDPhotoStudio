@@ -29,15 +29,14 @@ enum PhotoLibrarySaver {
         }
     }
 
-    static func save(data: Data, filename: String, mimeType: String) async throws {
+    static func save(data: Data, filename: String, _ mimeType: String = "") async throws {
         guard await requestAuthorization() else { throw PhotoLibraryError.denied }
+        let tempURL = FileManager.default.temporaryDirectory.appendingPathComponent(filename)
+        try data.write(to: tempURL)
+        defer { try? FileManager.default.removeItem(at: tempURL) }
         try await withCheckedThrowingContinuation { (continuation: CheckedContinuation<Void, Error>) in
             PHPhotoLibrary.shared().performChanges {
-                let request = PHAssetCreationRequest.forAsset()
-                let options = PHAssetResourceCreationOptions()
-                options.uniformTypeIdentifier = mimeType
-                options.filename = filename
-                request.addResource(with: .photo, data: data, options: options)
+                _ = PHAssetCreationRequest.creationRequestForAssetFromImage(atFileURL: tempURL)
             } completionHandler: { success, error in
                 if success {
                     continuation.resume()
