@@ -9,7 +9,7 @@ on:
 jobs:
   ios-build:
     name: Build & Unit Test (macOS)
-    runs-on: macos-latest
+    runs-on: macos-15-intel
     timeout-minutes: 25
     steps:
       - name: Checkout
