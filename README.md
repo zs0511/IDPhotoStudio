@@ -44,7 +44,7 @@ xcodebuild build -project IDPhotoStudio.xcodeproj -scheme IDPhotoStudio \
 
 ### 自签安装
 
-在 Actions 运行页下载 `IDPhotoStudio-unsigned-IPA`，用你习惯的方式重签侧载（如 Sideloadly / AltStore / 个人 Apple ID 证书）。仓库不含任何证书或描述文件，签名完全在本地完成。
+本地 `build/IDPhotoStudio-unsigned.ipa` 已备好（arm64、无 `_CodeSignature` / `embedded.mobileprovision`），可直接用全能签 / Sideloadly / AltStore 等重签侧载。也可从 Actions 运行页下载 Artifact `IDPhotoStudio-unsigned-IPA`（zip 包，解压即得 IPA）。仓库不含任何证书或描述文件，签名完全在本地完成。
 
 ## 已知限制
 
