@@ -3,6 +3,7 @@ import UIKit
 import CoreGraphics
 import CoreImage
 import CoreVideo
+import UniformTypeIdentifiers
 import Vision
 
 struct FaceGuidance: Equatable {
@@ -214,19 +215,47 @@ enum ImageProcessor {
         case .png:
             return image.pngData()
         case .jpeg:
+            let opaque = flattenToOpaque(image)
             guard let limit = maxFileSizeKB, limit > 0 else {
-                return image.jpegData(compressionQuality: 0.95)
+                return jpegData(from: opaque, quality: 0.95)
             }
             let maxBytes = limit * 1024
             var best: Data?
             var quality: CGFloat = 0.95
-            while quality >= 0.35 {
-                guard let data = image.jpegData(compressionQuality: quality) else { break }
+            while quality >= 0.05 {
+                guard let data = jpegData(from: opaque, quality: quality) else { break }
                 best = data
                 if data.count <= maxBytes { return data }
                 quality -= 0.05
             }
             return best
         }
+    }
+
+    /// 去除 alpha 并合成到白底，避免 JPEG 编码黑边与体积膨胀
+    private static func flattenToOpaque(_ image: UIImage) -> UIImage {
+        let format = UIGraphicsImageRendererFormat()
+        format.opaque = true
+        format.scale = 1.0
+        return UIGraphicsImageRenderer(size: image.size, format: format).image { _ in
+            UIColor.white.setFill()
+            image.draw(in: CGRect(origin: .zero, size: image.size))
+        }
+    }
+
+    /// 使用 CGImageDestination 输出无冗余元数据的 JPEG
+    private static func jpegData(from image: UIImage, quality: CGFloat) -> Data? {
+        guard let cgImage = image.cgImage else { return nil }
+        let data = NSMutableData()
+        guard let destination = CGImageDestinationCreateWithData(
+            data as CFMutableData,
+            UTType.jpeg.identifier as CFString,
+            1,
+            nil
+        ) else { return nil }
+        let options: [CFString: Any] = [kCGImageDestinationLossyCompressionQuality: quality]
+        CGImageDestinationAddImage(destination, cgImage, options as CFDictionary)
+        guard CGImageDestinationFinalize(destination) else { return nil }
+        return data as Data
     }
 }
