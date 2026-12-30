@@ -15,11 +15,10 @@
 		1F2E3D4C0000000000000070 /* PhotoEditorViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1F2E3D4C0000000000000071 /* PhotoEditorViewModel.swift */; };
 		1F2E3D4C0000000000000072 /* ContentView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1F2E3D4C0000000000000073 /* ContentView.swift */; };
 		1F2E3D4C0000000000000074 /* CameraView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1F2E3D4C0000000000000075 /* CameraView.swift */; };
-		1F2E3D4C0000000000000076 /* PhotoPickerView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1F2E3D4C0000000000000077 /* PhotoPickerView.swift */; };
-		1F2E3D4C0000000000000078 /* CropEditorView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1F2E3D4C0000000000000079 /* CropEditorView.swift */; };
-		1F2E3D4C000000000000007A /* SizeSelectionView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1F2E3D4C000000000000007B /* SizeSelectionView.swift */; };
-		1F2E3D4C000000000000007C /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 1F2E3D4C000000000000007D /* Assets.xcassets */; };
-		1F2E3D4C0000000000000080 /* IDPhotoStudioTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1F2E3D4C0000000000000081 /* IDPhotoStudioTests.swift */; };
+		1F2E3D4C0000000000000076 /* CropEditorView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1F2E3D4C0000000000000077 /* CropEditorView.swift */; };
+		1F2E3D4C0000000000000078 /* SizeSelectionView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1F2E3D4C0000000000000079 /* SizeSelectionView.swift */; };
+		1F2E3D4C000000000000007A /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 1F2E3D4C000000000000007B /* Assets.xcassets */; };
+		1F2E3D4C000000000000007E /* IDPhotoStudioTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1F2E3D4C000000000000007F /* IDPhotoStudioTests.swift */; };
 /* End PBXBuildFile section */
 /* Begin PBXFileReference section */
 		1F2E3D4C0000000000000065 /* IDPhotoStudioApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = IDPhotoStudioApp.swift; sourceTree = "<group>"; };
@@ -31,24 +30,23 @@
 		1F2E3D4C0000000000000071 /* PhotoEditorViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PhotoEditorViewModel.swift; sourceTree = "<group>"; };
 		1F2E3D4C0000000000000073 /* ContentView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ContentView.swift; sourceTree = "<group>"; };
 		1F2E3D4C0000000000000075 /* CameraView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CameraView.swift; sourceTree = "<group>"; };
-		1F2E3D4C0000000000000077 /* PhotoPickerView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PhotoPickerView.swift; sourceTree = "<group>"; };
-		1F2E3D4C0000000000000079 /* CropEditorView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CropEditorView.swift; sourceTree = "<group>"; };
-		1F2E3D4C000000000000007B /* SizeSelectionView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SizeSelectionView.swift; sourceTree = "<group>"; };
-		1F2E3D4C000000000000007F /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
-		1F2E3D4C000000000000007D /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
-		1F2E3D4C0000000000000082 /* IDPhotoStudio.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = IDPhotoStudio.app; sourceTree = BUILT_PRODUCTS_DIR; };
-		1F2E3D4C0000000000000083 /* IDPhotoStudioTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = IDPhotoStudioTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
-		1F2E3D4C0000000000000081 /* IDPhotoStudioTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = IDPhotoStudioTests.swift; sourceTree = "<group>"; };
+		1F2E3D4C0000000000000077 /* CropEditorView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CropEditorView.swift; sourceTree = "<group>"; };
+		1F2E3D4C0000000000000079 /* SizeSelectionView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SizeSelectionView.swift; sourceTree = "<group>"; };
+		1F2E3D4C000000000000007D /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
+		1F2E3D4C000000000000007B /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
+		1F2E3D4C0000000000000080 /* IDPhotoStudio.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = IDPhotoStudio.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		1F2E3D4C0000000000000081 /* IDPhotoStudioTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = IDPhotoStudioTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+		1F2E3D4C000000000000007F /* IDPhotoStudioTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = IDPhotoStudioTests.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 /* Begin PBXFrameworksBuildPhase section */
-		1F2E3D4C0000000000000084 /* Frameworks */ = {
+		1F2E3D4C0000000000000082 /* Frameworks */ = {
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
-		1F2E3D4C0000000000000085 /* Frameworks */ = {
+		1F2E3D4C0000000000000083 /* Frameworks */ = {
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
@@ -57,30 +55,30 @@
 		};
 /* End PBXFrameworksBuildPhase section */
 /* Begin PBXGroup section */
-		1F2E3D4C0000000000000086 = {
+		1F2E3D4C0000000000000084 = {
 			isa = PBXGroup;
 			children = (
-				1F2E3D4C0000000000000087 /* IDPhotoStudio */,
-				1F2E3D4C0000000000000089 /* IDPhotoStudioTests */,
-				1F2E3D4C0000000000000088 /* Products */,
+				1F2E3D4C0000000000000085 /* IDPhotoStudio */,
+				1F2E3D4C0000000000000087 /* IDPhotoStudioTests */,
+				1F2E3D4C0000000000000086 /* Products */,
 			);
 			sourceTree = "<group>";
 		};
-		1F2E3D4C0000000000000087 /* IDPhotoStudio */ = {
+		1F2E3D4C0000000000000085 /* IDPhotoStudio */ = {
 			isa = PBXGroup;
 			children = (
 				1F2E3D4C0000000000000065 /* IDPhotoStudioApp.swift */,
-				1F2E3D4C000000000000008A /* Models */,
-				1F2E3D4C000000000000008B /* Services */,
-				1F2E3D4C000000000000008C /* ViewModels */,
-				1F2E3D4C000000000000008D /* Views */,
-				1F2E3D4C000000000000007F /* Info.plist */,
-				1F2E3D4C000000000000007D /* Assets.xcassets */,
+				1F2E3D4C0000000000000088 /* Models */,
+				1F2E3D4C0000000000000089 /* Services */,
+				1F2E3D4C000000000000008A /* ViewModels */,
+				1F2E3D4C000000000000008B /* Views */,
+				1F2E3D4C000000000000007D /* Info.plist */,
+				1F2E3D4C000000000000007B /* Assets.xcassets */,
 			);
 			path = IDPhotoStudio;
 			sourceTree = "<group>";
 		};
-		1F2E3D4C000000000000008A /* Models */ = {
+		1F2E3D4C0000000000000088 /* Models */ = {
 			isa = PBXGroup;
 			children = (
 				1F2E3D4C0000000000000067 /* PhotoSize.swift */,
@@ -90,7 +88,7 @@
 			path = Models;
 			sourceTree = "<group>";
 		};
-		1F2E3D4C000000000000008B /* Services */ = {
+		1F2E3D4C0000000000000089 /* Services */ = {
 			isa = PBXGroup;
 			children = (
 				1F2E3D4C000000000000006D /* ImageProcessor.swift */,
@@ -99,7 +97,7 @@
 			path = Services;
 			sourceTree = "<group>";
 		};
-		1F2E3D4C000000000000008C /* ViewModels */ = {
+		1F2E3D4C000000000000008A /* ViewModels */ = {
 			isa = PBXGroup;
 			children = (
 				1F2E3D4C0000000000000071 /* PhotoEditorViewModel.swift */,
@@ -107,44 +105,43 @@
 			path = ViewModels;
 			sourceTree = "<group>";
 		};
-		1F2E3D4C000000000000008D /* Views */ = {
+		1F2E3D4C000000000000008B /* Views */ = {
 			isa = PBXGroup;
 			children = (
 				1F2E3D4C0000000000000073 /* ContentView.swift */,
 				1F2E3D4C0000000000000075 /* CameraView.swift */,
-				1F2E3D4C0000000000000077 /* PhotoPickerView.swift */,
-				1F2E3D4C0000000000000079 /* CropEditorView.swift */,
-				1F2E3D4C000000000000007B /* SizeSelectionView.swift */,
+				1F2E3D4C0000000000000077 /* CropEditorView.swift */,
+				1F2E3D4C0000000000000079 /* SizeSelectionView.swift */,
 			);
 			path = Views;
 			sourceTree = "<group>";
 		};
-		1F2E3D4C0000000000000088 /* Products */ = {
+		1F2E3D4C0000000000000086 /* Products */ = {
 			isa = PBXGroup;
 			children = (
-				1F2E3D4C0000000000000082 /* IDPhotoStudio.app */,
-				1F2E3D4C0000000000000083 /* IDPhotoStudioTests.xctest */,
+				1F2E3D4C0000000000000080 /* IDPhotoStudio.app */,
+				1F2E3D4C0000000000000081 /* IDPhotoStudioTests.xctest */,
 			);
 			name = Products;
 			sourceTree = "<group>";
 		};
-		1F2E3D4C0000000000000089 /* IDPhotoStudioTests */ = {
+		1F2E3D4C0000000000000087 /* IDPhotoStudioTests */ = {
 			isa = PBXGroup;
 			children = (
-				1F2E3D4C0000000000000081 /* IDPhotoStudioTests.swift */,
+				1F2E3D4C000000000000007F /* IDPhotoStudioTests.swift */,
 			);
 			path = IDPhotoStudioTests;
 			sourceTree = "<group>";
 		};
 /* End PBXGroup section */
 /* Begin PBXNativeTarget section */
-		1F2E3D4C000000000000008E /* IDPhotoStudio */ = {
+		1F2E3D4C000000000000008C /* IDPhotoStudio */ = {
 			isa = PBXNativeTarget;
-			buildConfigurationList = 1F2E3D4C0000000000000094 /* Build configuration list for PBXNativeTarget "IDPhotoStudio" */;
+			buildConfigurationList = 1F2E3D4C0000000000000092 /* Build configuration list for PBXNativeTarget "IDPhotoStudio" */;
 			buildPhases = (
-				1F2E3D4C0000000000000090 /* Sources */,
-				1F2E3D4C0000000000000084 /* Frameworks */,
-				1F2E3D4C0000000000000092 /* Resources */,
+				1F2E3D4C000000000000008E /* Sources */,
+				1F2E3D4C0000000000000082 /* Frameworks */,
+				1F2E3D4C0000000000000090 /* Resources */,
 			);
 			buildRules = (
 			);
@@ -152,16 +149,16 @@
 			);
 			name = IDPhotoStudio;
 			productName = IDPhotoStudio;
-			productReference = 1F2E3D4C0000000000000082 /* IDPhotoStudio.app */;
+			productReference = 1F2E3D4C0000000000000080 /* IDPhotoStudio.app */;
 			productType = "com.apple.product-type.application";
 		};
-		1F2E3D4C000000000000008F /* IDPhotoStudioTests */ = {
+		1F2E3D4C000000000000008D /* IDPhotoStudioTests */ = {
 			isa = PBXNativeTarget;
-			buildConfigurationList = 1F2E3D4C0000000000000095 /* Build configuration list for PBXNativeTarget "IDPhotoStudioTests" */;
+			buildConfigurationList = 1F2E3D4C0000000000000093 /* Build configuration list for PBXNativeTarget "IDPhotoStudioTests" */;
 			buildPhases = (
-				1F2E3D4C0000000000000091 /* Sources */,
-				1F2E3D4C0000000000000085 /* Frameworks */,
-				1F2E3D4C0000000000000093 /* Resources */,
+				1F2E3D4C000000000000008F /* Sources */,
+				1F2E3D4C0000000000000083 /* Frameworks */,
+				1F2E3D4C0000000000000091 /* Resources */,
 			);
 			buildRules = (
 			);
@@ -169,7 +166,7 @@
 			);
 			name = IDPhotoStudioTests;
 			productName = IDPhotoStudioTests;
-			productReference = 1F2E3D4C0000000000000083 /* IDPhotoStudioTests.xctest */;
+			productReference = 1F2E3D4C0000000000000081 /* IDPhotoStudioTests.xctest */;
 			productType = "com.apple.product-type.bundle.unit-test";
 		};
 /* End PBXNativeTarget section */
@@ -181,19 +178,19 @@
 				LastSwiftUpdateCheck = 1600;
 				LastUpgradeCheck = 1600;
 				TargetAttributes = {
-					1F2E3D4C000000000000008E = {
+					1F2E3D4C000000000000008C = {
 						CreatedOnToolsVersion = 16.0;
 						TestTargets = (
-							1F2E3D4C000000000000008F /* IDPhotoStudioTests */,
+							1F2E3D4C000000000000008D /* IDPhotoStudioTests */,
 						);
 					};
-					1F2E3D4C000000000000008F = {
+					1F2E3D4C000000000000008D = {
 						CreatedOnToolsVersion = 16.0;
-						TestTargetID = 1F2E3D4C000000000000008E;
+						TestTargetID = 1F2E3D4C000000000000008C;
 					};
 				};
 			};
-			buildConfigurationList = 1F2E3D4C0000000000000096 /* Build configuration list for PBXProject "IDPhotoStudio" */;
+			buildConfigurationList = 1F2E3D4C0000000000000094 /* Build configuration list for PBXProject "IDPhotoStudio" */;
 			compatibilityVersion = "Xcode 14.0";
 			developmentRegion = zh_CN;
 			hasScannedForEncodings = 0;
@@ -202,26 +199,26 @@
 				en,
 				Base,
 			);
-			mainGroup = 1F2E3D4C0000000000000086;
-			productRefGroup = 1F2E3D4C0000000000000088 /* Products */;
+			mainGroup = 1F2E3D4C0000000000000084;
+			productRefGroup = 1F2E3D4C0000000000000086 /* Products */;
 			projectDirPath = "";
 			projectRoot = "";
 			targets = (
-				1F2E3D4C000000000000008E /* IDPhotoStudio */,
-				1F2E3D4C000000000000008F /* IDPhotoStudioTests */,
+				1F2E3D4C000000000000008C /* IDPhotoStudio */,
+				1F2E3D4C000000000000008D /* IDPhotoStudioTests */,
 			);
 		};
 /* End PBXProject section */
 /* Begin PBXResourcesBuildPhase section */
-		1F2E3D4C0000000000000092 /* Resources */ = {
+		1F2E3D4C0000000000000090 /* Resources */ = {
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
-				1F2E3D4C000000000000007C /* Assets.xcassets in Resources */,
+				1F2E3D4C000000000000007A /* Assets.xcassets in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
-		1F2E3D4C0000000000000093 /* Resources */ = {
+		1F2E3D4C0000000000000091 /* Resources */ = {
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
@@ -230,7 +227,7 @@
 		};
 /* End PBXResourcesBuildPhase section */
 /* Begin PBXSourcesBuildPhase section */
-		1F2E3D4C0000000000000090 /* Sources */ = {
+		1F2E3D4C000000000000008E /* Sources */ = {
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
@@ -243,23 +240,22 @@
 				1F2E3D4C0000000000000070 /* PhotoEditorViewModel.swift in Sources */,
 				1F2E3D4C0000000000000072 /* ContentView.swift in Sources */,
 				1F2E3D4C0000000000000074 /* CameraView.swift in Sources */,
-				1F2E3D4C0000000000000076 /* PhotoPickerView.swift in Sources */,
-				1F2E3D4C0000000000000078 /* CropEditorView.swift in Sources */,
-				1F2E3D4C000000000000007A /* SizeSelectionView.swift in Sources */,
+				1F2E3D4C0000000000000076 /* CropEditorView.swift in Sources */,
+				1F2E3D4C0000000000000078 /* SizeSelectionView.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
-		1F2E3D4C0000000000000091 /* Sources */ = {
+		1F2E3D4C000000000000008F /* Sources */ = {
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
-				1F2E3D4C0000000000000080 /* IDPhotoStudioTests.swift in Sources */,
+				1F2E3D4C000000000000007E /* IDPhotoStudioTests.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
 /* End PBXSourcesBuildPhase section */
 /* Begin XCBuildConfiguration section */
-		1F2E3D4C0000000000000097 /* Debug */ = {
+		1F2E3D4C0000000000000095 /* Debug */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
 				ALWAYS_SEARCH_USER_PATHS = NO;
@@ -310,7 +306,7 @@
 			};
 			name = Debug;
 		};
-		1F2E3D4C0000000000000098 /* Release */ = {
+		1F2E3D4C0000000000000096 /* Release */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
 				ALWAYS_SEARCH_USER_PATHS = NO;
@@ -362,7 +358,7 @@
 			};
 			name = Release;
 		};
-		1F2E3D4C0000000000000099 /* Debug */ = {
+		1F2E3D4C0000000000000097 /* Debug */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
@@ -385,7 +381,7 @@
 			};
 			name = Debug;
 		};
-		1F2E3D4C000000000000009A /* Release */ = {
+		1F2E3D4C0000000000000098 /* Release */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
@@ -408,7 +404,7 @@
 			};
 			name = Release;
 		};
-		1F2E3D4C000000000000009B /* Debug */ = {
+		1F2E3D4C0000000000000099 /* Debug */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
 				BUNDLE_LOADER = "$(TEST_HOST)";
@@ -429,7 +425,7 @@
 			};
 			name = Debug;
 		};
-		1F2E3D4C000000000000009C /* Release */ = {
+		1F2E3D4C000000000000009A /* Release */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
 				BUNDLE_LOADER = "$(TEST_HOST)";
@@ -452,7 +448,16 @@
 		};
 /* End XCBuildConfiguration section */
 /* Begin XCConfigurationList section */
-		1F2E3D4C0000000000000096 /* Build configuration list for PBXProject "IDPhotoStudio" */ = {
+		1F2E3D4C0000000000000094 /* Build configuration list for PBXProject "IDPhotoStudio" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				1F2E3D4C0000000000000095 /* Debug */,
+				1F2E3D4C0000000000000096 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		1F2E3D4C0000000000000092 /* Build configuration list for PBXNativeTarget "IDPhotoStudio" */ = {
 			isa = XCConfigurationList;
 			buildConfigurations = (
 				1F2E3D4C0000000000000097 /* Debug */,
@@ -461,20 +466,11 @@
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Release;
 		};
-		1F2E3D4C0000000000000094 /* Build configuration list for PBXNativeTarget "IDPhotoStudio" */ = {
+		1F2E3D4C0000000000000093 /* Build configuration list for PBXNativeTarget "IDPhotoStudioTests" */ = {
 			isa = XCConfigurationList;
 			buildConfigurations = (
 				1F2E3D4C0000000000000099 /* Debug */,
 				1F2E3D4C000000000000009A /* Release */,
-			);
-			defaultConfigurationIsVisible = 0;
-			defaultConfigurationName = Release;
-		};
-		1F2E3D4C0000000000000095 /* Build configuration list for PBXNativeTarget "IDPhotoStudioTests" */ = {
-			isa = XCConfigurationList;
-			buildConfigurations = (
-				1F2E3D4C000000000000009B /* Debug */,
-				1F2E3D4C000000000000009C /* Release */,
 			);
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Release;
