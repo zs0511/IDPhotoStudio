@@ -35,16 +35,21 @@ xcodebuild build -project IDPhotoStudio.xcodeproj -scheme IDPhotoStudio \
   -destination 'generic/platform=iOS Simulator' CODE_SIGNING_ALLOWED=NO
 ```
 
-推送至 GitHub 后，`.github/workflows/ios-build.yml` 会自动在 `macos-latest` runner 上执行构建与单元测试（无需 Apple 开发者账号）：
+推送至 GitHub 后，`.github/workflows/ios-build.yml` 会自动在 `macos-15-intel` runner 上执行（无需 Apple 开发者账号）：
 
 1. `xcodebuild build`（iOS Simulator，免签名）
 2. 自动选择可用 iPhone Simulator
 3. `xcodebuild test` 运行尺寸计算、渲染与导出单元测试
+4. `xcodebuild archive`（Release / arm64 真机）+ 手工打包未签名 IPA，上传为 Artifact `IDPhotoStudio-unsigned-IPA`
+
+### 自签安装
+
+在 Actions 运行页下载 `IDPhotoStudio-unsigned-IPA`，用你习惯的方式重签侧载（如 Sideloadly / AltStore / 个人 Apple ID 证书）。仓库不含任何证书或描述文件，签名完全在本地完成。
 
 ## 已知限制
 
 - 智能换底色依赖系统 Vision 人像分割，效果受原图光线、遮挡与背景复杂度影响；可手动拖动/缩放微调，或关闭「智能换底色」在纯色墙前拍摄。
-- GitHub Actions 免费版仅提供 macOS 云端编译验证；安装到真机需在 Mac 上用 Xcode 打开工程并配置个人 Apple ID 签名。
+- CI 产出的 IPA 未签名，需自行重签后安装到真机；个人 Apple ID 免费签名有效期通常为 7 天。
 
 ## 隐私
 
