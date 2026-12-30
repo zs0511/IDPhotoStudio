@@ -29,6 +29,17 @@ struct PhotoSize: Identifiable, Equatable, Hashable, Codable {
         String(format: "%.0f × %.0f mm", widthMM, heightMM)
     }
 
+    var dpiDescription: String { "\(Int(dpi)) dpi" }
+
+    var safeFileNameBase: String {
+        name.replacingOccurrences(of: "/", with: "-")
+            .replacingOccurrences(of: " ", with: "")
+    }
+
+    func suggestedFileName(background: BackgroundColor, format: ExportFormat) -> String {
+        "\(safeFileNameBase)_\(background.name)_\(widthPixels)x\(heightPixels).\(format.fileExtension)"
+    }
+
     static let defaultDPI: Double = 300
 
     /// 毫米转像素，四舍五入（避免银行家舍入导致常见规格偏差 1px）

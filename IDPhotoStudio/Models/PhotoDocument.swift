@@ -24,4 +24,10 @@ struct PhotoDocument: Equatable {
     var targetPixelSize: CGSize {
         CGSize(width: size.widthPixels, height: size.heightPixels)
     }
+
+    var dpi: Double { size.dpi }
+
+    var suggestedFileName: String {
+        size.suggestedFileName(background: backgroundColor, format: exportFormat)
+    }
 }

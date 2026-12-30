@@ -3,30 +3,41 @@ import UIKit
 import CoreGraphics
 import CoreImage
 import CoreVideo
+import ImageIO
 import UniformTypeIdentifiers
 import Vision
 
-struct FaceGuidance: Equatable {
-    enum Status: String {
-        case good = "构图合适"
-        case noFace = "未检测到人脸"
-        case multipleFaces = "画面中有多张人脸"
-        case tooClose = "人脸过大，请稍微后退"
-        case tooFar = "人脸过小，请靠近镜头"
-        case offCenter = "请保持人脸居中"
-        case invalidPosture = "请正对镜头，保持五官清晰"
+struct CompositionCheck: Equatable {
+    enum Issue: String {
+        case good = "构图合适，可以直接生成"
+        case noFace = "未检测到人脸，请露出完整正面五官"
+        case multipleFaces = "检测到多张人脸，请只保留一人"
+        case headTooHigh = "头顶留白不足，请向下拖动照片"
+        case headTooLow = "头顶留白过多，请向上拖动照片"
+        case tooSmall = "人脸偏小，请双指放大"
+        case tooLarge = "人脸偏大，请双指缩小或后退"
+        case offCenterLeft = "人脸偏左，请向右拖动照片"
+        case offCenterRight = "人脸偏右，请向左拖动照片"
+        case notFrontal = "请正对镜头，保持双耳与双眼水平"
     }
 
-    let status: Status
+    let issue: Issue
     let faceRect: CGRect?
 
-    var message: String { status.rawValue }
-    var isGood: Bool { status == .good }
+    var message: String { issue.rawValue }
+    var isGood: Bool { issue == .good }
+}
+
+enum RenderQuality {
+    case preview
+    case export
 }
 
 enum ImageProcessor {
 
-    // MARK: - Orientation
+    private static let ciContext = CIContext(options: nil)
+
+    // MARK: - Orientation & Memory
 
     /// 将任意 EXIF 方向的 UIImage 转为像素正向的 CGImage
     static func normalizedCGImage(from image: UIImage) -> CGImage? {
@@ -38,6 +49,36 @@ enum ImageProcessor {
         defer { UIGraphicsEndImageContext() }
         image.draw(in: CGRect(origin: .zero, size: size))
         return UIGraphicsGetImageFromCurrentImageContext()?.cgImage
+    }
+
+    /// 前置自拍水平镜像，使成片与取景预览左右一致
+    static func mirrored(_ image: UIImage) -> UIImage {
+        let format = UIGraphicsImageRendererFormat()
+        format.scale = image.scale
+        format.opaque = false
+        let renderer = UIGraphicsImageRenderer(size: image.size, format: format)
+        return renderer.image { context in
+            let flip = CGAffineTransform(translationX: -image.size.width, y: 0)
+                .scaledBy(x: -1, y: 1)
+            context.ctm = context.ctm.concatenating(flip)
+            image.draw(in: CGRect(origin: .zero, size: image.size))
+        }
+    }
+
+    /// 限制导入图片最长边，避免高像素照片导致内存峰值与 Vision 卡顿
+    static func downsample(imageData: Data, maxDimension: CGFloat = 3000) -> UIImage? {
+        guard let source = CGImageSourceCreateWithData(imageData as CFData, nil) else {
+            return UIImage(data: imageData)
+        }
+        let options: [CFString: Any] = [
+            kCGImageSourceCreateThumbnailFromImageAlways: true,
+            kCGImageSourceCreateThumbnailWithTransform: true,
+            kCGImageSourceThumbnailMaxPixelSize: maxDimension
+        ]
+        guard let cg = CGImageSourceCreateThumbnailAtIndex(source, 0, options as CFDictionary) else {
+            return UIImage(data: imageData)
+        }
+        return UIImage(cgImage: cg)
     }
 
     // MARK: - Vision
@@ -70,54 +111,71 @@ enum ImageProcessor {
         }
     }
 
-    /// 检测人脸并给出证件照构图引导（faceRect 为归一化坐标，原点左上）
-    static func detectFace(in image: UIImage) async -> FaceGuidance {
+    /// 基于最终成片检查证件照构图，给出可操作的调整建议
+    static func checkComposition(in image: UIImage) async -> CompositionCheck {
         await withCheckedContinuation { continuation in
             DispatchQueue.global(qos: .userInitiated).async {
-                guard let cgImage = normalizedCGImage(from: image) else {
-                    continuation.resume(returning: FaceGuidance(status: .noFace, faceRect: nil))
+                guard let source = normalizedCGImage(from: image) else {
+                    continuation.resume(returning: CompositionCheck(issue: .noFace, faceRect: nil))
                     return
                 }
+                // 小尺寸成片上采样后再检测，提升人脸框稳定性
+                let cgImage: CGImage
+                if max(source.width, source.height) < 800 {
+                    let scale = 800.0 / Double(max(source.width, source.height))
+                    let size = CGSize(width: Double(source.width) * scale, height: Double(source.height) * scale)
+                    UIGraphicsBeginImageContextWithOptions(size, false, 1.0)
+                    UIImage(cgImage: source).draw(in: CGRect(origin: .zero, size: size))
+                    cgImage = UIGraphicsGetImageFromCurrentImageContext()?.cgImage ?? source
+                    UIGraphicsEndImageContext()
+                } else {
+                    cgImage = source
+                }
+
                 let request = VNDetectFaceRectanglesRequest()
                 let handler = VNImageRequestHandler(cgImage: cgImage, options: [:])
                 do {
                     try handler.perform([request])
                     let faces = request.results ?? []
                     if faces.isEmpty {
-                        continuation.resume(returning: FaceGuidance(status: .noFace, faceRect: nil))
+                        continuation.resume(returning: CompositionCheck(issue: .noFace, faceRect: nil))
                         return
                     }
                     if faces.count > 1 {
                         let largest = faces.max { $0.boundingBox.height < $1.boundingBox.height }!
-                        let rect = normalizedRect(largest.boundingBox)
-                        continuation.resume(returning: FaceGuidance(status: .multipleFaces, faceRect: rect))
+                        continuation.resume(returning: CompositionCheck(
+                            issue: .multipleFaces, faceRect: normalizedRect(largest.boundingBox)
+                        ))
                         return
                     }
                     let face = faces[0]
                     let box = normalizedRect(face.boundingBox)
-                    let centerX = box.midX
-                    let faceHeight = box.height
-                    let faceWidth = box.width
                     let yaw = face.yaw?.doubleValue ?? 0
                     let roll = face.roll?.doubleValue ?? 0
+                    let centerX = box.midX
+                    let faceHeight = box.height
 
-                    let status: FaceGuidance.Status
-                    if faceHeight > 0.68 {
-                        status = .tooClose
-                    } else if faceHeight < 0.16 {
-                        status = .tooFar
-                    } else if abs(yaw) > 0.45 || abs(roll) > 0.35 {
-                        status = .invalidPosture
-                    } else if centerX < 0.35 || centerX > 0.65 {
-                        status = .offCenter
-                    } else if faceWidth / faceHeight > 1.05 {
-                        status = .invalidPosture
+                    let issue: CompositionCheck.Issue
+                    if abs(yaw) > 0.42 || abs(roll) > 0.30 || box.width / max(0.001, faceHeight) > 1.08 {
+                        issue = .notFrontal
+                    } else if faceHeight < 0.36 {
+                        issue = .tooSmall
+                    } else if faceHeight > 0.78 {
+                        issue = .tooLarge
+                    } else if box.minY < 0.05 {
+                        issue = .headTooHigh
+                    } else if box.minY > 0.22 {
+                        issue = .headTooLow
+                    } else if centerX < 0.43 {
+                        issue = .offCenterLeft
+                    } else if centerX > 0.57 {
+                        issue = .offCenterRight
                     } else {
-                        status = .good
+                        issue = .good
                     }
-                    continuation.resume(returning: FaceGuidance(status: status, faceRect: box))
+                    continuation.resume(returning: CompositionCheck(issue: issue, faceRect: box))
                 } catch {
-                    continuation.resume(returning: FaceGuidance(status: .noFace, faceRect: nil))
+                    continuation.resume(returning: CompositionCheck(issue: .noFace, faceRect: nil))
                 }
             }
         }
@@ -133,8 +191,8 @@ enum ImageProcessor {
 
     // MARK: - Render
 
-    /// 按目标尺寸、缩放/位移/旋转、底色与掩码渲染最终证件照
-    static func render(document: PhotoDocument, mask: CGImage?) -> UIImage? {
+    /// 按目标尺寸、缩放/位移/旋转、底色与掩码渲染证件照
+    static func render(document: PhotoDocument, mask: CGImage?, quality: RenderQuality = .export) -> UIImage? {
         guard let source = document.sourceImage,
               let cgImage = normalizedCGImage(from: source) else { return nil }
 
@@ -160,16 +218,21 @@ enum ImageProcessor {
                                        height: CGFloat(image.height)))
         }
 
-        func drawLayer(_ image: CGImage, transparent: Bool) -> CGImage? {
+        func makeContext(transparent: Bool) -> CGContext? {
             let cs = CGColorSpaceCreateDeviceRGB()
             let bitmapInfo = CGImageAlphaInfo.premultipliedLast.rawValue | CGBitmapInfo.byteOrder32Big.rawValue
             guard let ctx = CGContext(data: nil, width: w, height: h,
                                       bitsPerComponent: 8, bytesPerRow: 0,
                                       space: cs, bitmapInfo: bitmapInfo) else { return nil }
+            ctx.interpolationQuality = quality == .export ? .high : .medium
             if !transparent {
-                ctx.setFillColor(document.backgroundColor.cgColor)
-                ctx.fill(CGRect(x: 0, y: 0, width: w, height: h))
+                drawBackground(into: ctx, document: document, width: w, height: h)
             }
+            return ctx
+        }
+
+        func drawLayer(_ image: CGImage, transparent: Bool) -> CGImage? {
+            guard let ctx = makeContext(transparent: transparent) else { return nil }
             drawTransformed(into: ctx, image: image)
             return ctx.makeImage()
         }
@@ -180,16 +243,16 @@ enum ImageProcessor {
            let mask,
            mask.width == cgImage.width,
            mask.height == cgImage.height,
-           let maskLayer = drawLayer(mask, transparent: false) {
+           let maskLayer = drawLayer(mask, transparent: false),
+           let backgroundLayer = makeContext(transparent: false)?.makeImage() {
 
-            let ciContext = CIContext(options: nil)
             let extent = CGRect(x: 0, y: 0, width: w, height: h)
             let portraitCI = CIImage(cgImage: portrait)
-            let backgroundCI = CIImage(color: CIColor(cgColor: document.backgroundColor.cgColor))
-                .cropped(to: extent)
+            let backgroundCI = CIImage(cgImage: backgroundLayer)
+            let blurRadius = quality == .export ? 1.25 : 0.8
             let softMask = CIImage(cgImage: maskLayer)
                 .clampedToExtent()
-                .applyingFilter("CIGaussianBlur", parameters: [kCIInputRadiusKey: 1.0])
+                .applyingFilter("CIGaussianBlur", parameters: [kCIInputRadiusKey: blurRadius])
                 .cropped(to: extent)
 
             let blend = CIFilter(name: "CIBlendWithMask")
@@ -207,23 +270,46 @@ enum ImageProcessor {
         return UIImage(cgImage: flat)
     }
 
+    private static func drawBackground(into ctx: CGContext, document: PhotoDocument, width: Int, height: Int) {
+        let rect = CGRect(x: 0, y: 0, width: width, height: height)
+        if let bottom = document.backgroundColor.bottom {
+            let colors = [document.backgroundColor.cgColor, bottom.cgColor] as CFArray
+            if let gradient = CGGradient(colorsSpace: CGColorSpaceCreateDeviceRGB(),
+                                         colors: colors, locations: [0.0, 1.0]) {
+                ctx.drawLinearGradient(gradient,
+                                       start: CGPoint(x: 0, y: 0),
+                                       end: CGPoint(x: 0, y: CGFloat(height)),
+                                       options: [])
+                return
+            }
+        }
+        ctx.setFillColor(document.backgroundColor.cgColor)
+        ctx.fill(rect)
+    }
+
     // MARK: - Export
 
-    /// 按格式与文件大小上限生成导出数据（JPEG 自动迭代压缩质量）
-    static func exportData(image: UIImage, format: ExportFormat, maxFileSizeKB: Int?) -> Data? {
+    /// 按格式与文件大小上限生成导出数据；JPEG 质量下限 0.45 保证画质，并写入 DPI 元数据
+    static func exportData(image: UIImage,
+                           format: ExportFormat,
+                           maxFileSizeKB: Int?,
+                           dpi: Double = PhotoSize.defaultDPI) -> Data? {
+        let opaque = flattenToOpaque(image)
         switch format {
         case .png:
-            return image.pngData()
+            return imageData(from: opaque, type: UTType.png.identifier as CFString,
+                             quality: nil, dpi: dpi)
         case .jpeg:
-            let opaque = flattenToOpaque(image)
             guard let limit = maxFileSizeKB, limit > 0 else {
-                return jpegData(from: opaque, quality: 0.95)
+                return imageData(from: opaque, type: UTType.jpeg.identifier as CFString,
+                                 quality: 0.95, dpi: dpi)
             }
             let maxBytes = limit * 1024
             var best: Data?
             var quality: CGFloat = 0.95
-            while quality >= 0.05 {
-                guard let data = jpegData(from: opaque, quality: quality) else { break }
+            while quality >= 0.45 {
+                guard let data = imageData(from: opaque, type: UTType.jpeg.identifier as CFString,
+                                           quality: quality, dpi: dpi) else { break }
                 best = data
                 if data.count <= maxBytes { return data }
                 quality -= 0.05
@@ -243,17 +329,21 @@ enum ImageProcessor {
         }
     }
 
-    /// 使用 CGImageDestination 输出无冗余元数据的 JPEG
-    private static func jpegData(from image: UIImage, quality: CGFloat) -> Data? {
+    /// 使用 CGImageDestination 输出带 DPI 元数据、无冗余信息的图片数据
+    private static func imageData(from image: UIImage,
+                                  type: CFString,
+                                  quality: CGFloat?,
+                                  dpi: Double) -> Data? {
         guard let cgImage = image.cgImage else { return nil }
         let data = NSMutableData()
-        guard let destination = CGImageDestinationCreateWithData(
-            data as CFMutableData,
-            UTType.jpeg.identifier as CFString,
-            1,
-            nil
-        ) else { return nil }
-        let options: [CFString: Any] = [kCGImageDestinationLossyCompressionQuality: quality]
+        guard let destination = CGImageDestinationCreateWithData(data as CFMutableData, type, 1, nil) else {
+            return nil
+        }
+        var options: [CFString: Any] = [
+            kCGImagePropertyDPIWidth: dpi,
+            kCGImagePropertyDPIHeight: dpi
+        ]
+        if let quality { options[kCGImageDestinationLossyCompressionQuality] = quality }
         CGImageDestinationAddImage(destination, cgImage, options as CFDictionary)
         guard CGImageDestinationFinalize(destination) else { return nil }
         return data as Data

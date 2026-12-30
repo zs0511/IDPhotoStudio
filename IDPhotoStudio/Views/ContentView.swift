@@ -1,3 +1,4 @@
+import AVFoundation
 import SwiftUI
 import PhotosUI
 import UIKit
@@ -7,15 +8,17 @@ struct ContentView: View {
     @State private var showCamera = false
     @State private var showSizePicker = false
     @State private var showPhotoPicker = false
+    @State private var showSettingsAlert = false
     @State private var pickerItem: PhotosPickerItem?
 
     var body: some View {
         NavigationStack {
             VStack(spacing: 0) {
                 previewArea
-                guidanceBar
+                compositionBar
                 controlPanel
             }
+            .background(Color(uiColor: .systemGroupedBackground))
             .navigationTitle("证件照工坊")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
@@ -28,8 +31,11 @@ struct ContentView: View {
         }
         .sheet(isPresented: $showCamera) {
             CameraView(
-                onImage: { viewModel.selectSource($0) },
-                onDismiss: { showCamera = false }
+                onImage: { image, isFront in
+                    viewModel.selectSource(image, mirrored: isFront)
+                },
+                onDismiss: { showCamera = false },
+                targetSize: viewModel.document.size
             )
             .ignoresSafeArea()
         }
@@ -39,6 +45,12 @@ struct ContentView: View {
         }
         .sheet(isPresented: $viewModel.showExportSheet) {
             ExportResultView(viewModel: viewModel)
+        }
+        .alert("需要相机权限", isPresented: $showSettingsAlert) {
+            Button("去设置") { openAppSettings() }
+            Button("取消", role: .cancel) {}
+        } message: {
+            Text("请在系统设置中允许「证件照工坊」使用相机。照片仅在本机处理，不会上传。")
         }
         .alert("错误", isPresented: Binding(
             get: { viewModel.errorMessage != nil },
@@ -58,136 +70,249 @@ struct ContentView: View {
 
     private func loadPickedItem(_ item: PhotosPickerItem?) async {
         guard let item else { return }
-        if let data = try? await item.loadTransferable(type: Data.self),
-           let image = UIImage(data: data) {
-            viewModel.selectSource(image)
+        if let data = try? await item.loadTransferable(type: Data.self) {
+            viewModel.selectSourceData(data)
         }
         pickerItem = nil
     }
 
+    private func openCamera() {
+        switch AVCaptureDevice.authorizationStatus(for: .video) {
+        case .authorized:
+            showCamera = true
+        case .notDetermined:
+            AVCaptureDevice.requestAccess(for: .video) { granted in
+                DispatchQueue.main.async {
+                    if granted { showCamera = true } else { showSettingsAlert = true }
+                }
+            }
+        default:
+            showSettingsAlert = true
+        }
+    }
+
+    private func openAppSettings() {
+        guard let url = URL(string: UIApplication.openSettingsURLString) else { return }
+        UIApplication.shared.open(url)
+    }
+
     private var previewArea: some View {
         ZStack {
-            Color.black.opacity(0.88)
+            LinearGradient(
+                colors: [Color(red: 0.09, green: 0.13, blue: 0.22),
+                         Color(red: 0.04, green: 0.06, blue: 0.11)],
+                startPoint: .top, endPoint: .bottom
+            )
             if viewModel.hasPhoto {
                 CropEditorView(viewModel: viewModel)
-                    .padding(20)
+                    .padding(.horizontal, 24)
+                    .padding(.vertical, 22)
+                VStack {
+                    HStack {
+                        sizeBadge
+                        Spacer()
+                    }
+                    Spacer()
+                    HStack {
+                        Spacer()
+                        Text("拖动调整 · 双指缩放 · 双击复位")
+                            .font(.caption2)
+                            .foregroundStyle(.white.opacity(0.55))
+                            .padding(.horizontal, 10)
+                            .padding(.vertical, 5)
+                            .background(.black.opacity(0.35), in: Capsule())
+                    }
+                }
+                .padding(14)
+                .allowsHitTesting(false)
             } else {
                 emptyState
             }
-            if viewModel.isProcessing {
+            if viewModel.isProcessing || viewModel.isExporting {
                 ProgressView()
-                    .padding(10)
+                    .tint(.white)
+                    .padding(12)
                     .background(.regularMaterial, in: Capsule())
             }
         }
     }
 
+    private var sizeBadge: some View {
+        Text("\(viewModel.document.size.name) · \(viewModel.document.size.pixelDescription)")
+            .font(.caption2.weight(.medium))
+            .foregroundStyle(.white.opacity(0.88))
+            .padding(.horizontal, 10)
+            .padding(.vertical, 5)
+            .background(.black.opacity(0.38), in: Capsule())
+    }
+
     private var emptyState: some View {
-        VStack(spacing: 14) {
+        VStack(spacing: 16) {
             Image(systemName: "person.crop.rectangle.stack")
-                .font(.system(size: 52))
-                .foregroundStyle(.white.opacity(0.55))
-            Text("拍摄或选择一张正面照")
-                .font(.headline)
-                .foregroundStyle(.white)
-            Text("请露出五官、正对镜头，背景尽量简洁")
-                .font(.caption)
-                .foregroundStyle(.white.opacity(0.65))
-            HStack(spacing: 12) {
-                Button("拍照") { showCamera = true }
-                    .buttonStyle(.borderedProminent)
-                Button("从相册选择") { showPhotoPicker = true }
-                    .buttonStyle(.bordered)
-                    .tint(.white)
+                .font(.system(size: 50, weight: .light))
+                .foregroundStyle(.white.opacity(0.6))
+            VStack(spacing: 5) {
+                Text("拍一张合格证件照")
+                    .font(.title3.weight(.semibold))
+                    .foregroundStyle(.white)
+                Text("全程本地处理，照片不上传")
+                    .font(.caption)
+                    .foregroundStyle(.white.opacity(0.55))
             }
+            HStack(spacing: 10) {
+                Button(action: openCamera) {
+                    Label("拍照", systemImage: "camera.fill")
+                        .font(.subheadline.weight(.semibold))
+                        .padding(.horizontal, 18)
+                        .padding(.vertical, 10)
+                }
+                .buttonStyle(.borderedProminent)
+                Button { showPhotoPicker = true } label: {
+                    Label("相册", systemImage: "photo.on.rectangle")
+                        .font(.subheadline.weight(.semibold))
+                        .padding(.horizontal, 18)
+                        .padding(.vertical, 10)
+                }
+                .buttonStyle(.bordered)
+                .tint(.white)
+            }
+            HStack(spacing: 8) {
+                tipChip("光线均匀")
+                tipChip("正对镜头")
+                tipChip("露出眉耳")
+                tipChip("纯色背景")
+            }
+            .padding(.top, 4)
         }
+        .padding(24)
+    }
+
+    private func tipChip(_ text: String) -> some View {
+        Text(text)
+            .font(.caption2)
+            .foregroundStyle(.white.opacity(0.75))
+            .padding(.horizontal, 8)
+            .padding(.vertical, 4)
+            .background(.white.opacity(0.10), in: Capsule())
     }
 
     @ViewBuilder
-    private var guidanceBar: some View {
-        if let guidance = viewModel.faceGuidance {
+    private var compositionBar: some View {
+        if let check = viewModel.compositionCheck {
             HStack(spacing: 8) {
-                Image(systemName: guidance.isGood ? "checkmark.circle.fill" : "exclamationmark.triangle.fill")
-                Text(guidance.message)
+                Image(systemName: check.isGood ? "checkmark.circle.fill" : "info.circle.fill")
+                Text(check.message)
                 Spacer()
             }
-            .font(.caption)
-            .foregroundStyle(guidance.isGood ? .green : .orange)
+            .font(.caption.weight(.medium))
+            .foregroundStyle(check.isGood ? .green : .orange)
             .padding(.horizontal, 16)
-            .padding(.vertical, 8)
-            .background(Color.secondary.opacity(0.08))
+            .padding(.vertical, 9)
+            .background(check.isGood ? Color.green.opacity(0.10) : Color.orange.opacity(0.10))
+            .animation(.easeInOut(duration: 0.2), value: check.issue)
         }
     }
 
     private var controlPanel: some View {
         ScrollView {
-            VStack(alignment: .leading, spacing: 12) {
-                sizeRow
-                backgroundRow
-                transformRow
-                formatRow
-                exportRow
+            VStack(spacing: 12) {
+                sizeCard
+                backgroundCard
+                transformCard
+                exportSettingsCard
+                actionRow
             }
             .padding(16)
         }
     }
 
-    private var sizeRow: some View {
+    private var sizeCard: some View {
         Button { showSizePicker = true } label: {
-            HStack {
+            HStack(spacing: 12) {
+                Image(systemName: "ruler")
+                    .font(.title3)
+                    .foregroundStyle(.tint)
+                    .frame(width: 34, height: 34)
+                    .background(Color.accentColor.opacity(0.10), in: RoundedRectangle(cornerRadius: 9))
                 VStack(alignment: .leading, spacing: 3) {
                     Text("证件照尺寸")
                         .font(.caption)
                         .foregroundStyle(.secondary)
                     Text("\(viewModel.document.size.name) · \(viewModel.document.size.millimeterDescription)")
                         .font(.subheadline.weight(.semibold))
-                    Text(viewModel.document.size.pixelDescription)
+                    Text(viewModel.document.size.pixelDescription + "  ·  " + viewModel.document.size.dpiDescription)
                         .font(.caption)
                         .foregroundStyle(.secondary)
                 }
                 Spacer()
-                Image(systemName: "chevron.right").foregroundStyle(.tertiary)
+                Image(systemName: "chevron.right")
+                    .font(.caption.weight(.semibold))
+                    .foregroundStyle(.tertiary)
             }
             .padding(12)
-            .background(Color.secondary.opacity(0.08), in: RoundedRectangle(cornerRadius: 10))
+            .cardStyle()
         }
         .buttonStyle(.plain)
     }
 
-    private var backgroundRow: some View {
-        HStack {
-            Text("背景底色").font(.subheadline.weight(.medium))
-            Spacer()
-            ForEach(BackgroundColor.all) { color in
-                backgroundButton(color)
+    private var backgroundCard: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            HStack {
+                Text("背景底色").font(.subheadline.weight(.semibold))
+                Spacer()
+                Text(viewModel.document.backgroundColor.hint)
+                    .font(.caption2)
+                    .foregroundStyle(.secondary)
+                    .lineLimit(1)
+            }
+            HStack(spacing: 0) {
+                ForEach(BackgroundColor.all) { color in
+                    backgroundButton(color)
+                    Spacer(minLength: 0)
+                }
             }
         }
+        .padding(12)
+        .cardStyle()
     }
 
     private func backgroundButton(_ color: BackgroundColor) -> some View {
         let selected = viewModel.document.backgroundColor.id == color.id
         return Button { viewModel.selectBackground(color) } label: {
-            VStack(spacing: 4) {
+            VStack(spacing: 5) {
                 Circle()
-                    .fill(Color(color.uiColor))
-                    .frame(width: 32, height: 32)
+                    .fill(swatchFill(color))
+                    .frame(width: 34, height: 34)
                     .overlay(Circle()
-                        .stroke(selected ? Color.primary : Color.secondary.opacity(0.3),
-                                lineWidth: selected ? 2.5 : 1))
-                Text(color.name).font(.caption2).foregroundStyle(.secondary)
+                        .stroke(selected ? Color.accentColor : Color.secondary.opacity(0.35),
+                                lineWidth: selected ? 2.6 : 1))
+                    .shadow(color: .black.opacity(0.08), radius: 2)
+                Text(color.name)
+                    .font(.caption2.weight(selected ? .semibold : .regular))
+                    .foregroundStyle(selected ? Color.accentColor : .secondary)
             }
+            .frame(maxWidth: .infinity)
         }
         .buttonStyle(.plain)
-        .padding(.horizontal, 6)
     }
 
-    private var transformRow: some View {
-        HStack {
+    private func swatchFill(_ color: BackgroundColor) -> AnyShapeStyle {
+        if let bottom = color.bottom {
+            return AnyShapeStyle(LinearGradient(
+                colors: [Color(color.top.uiColor), Color(bottom.uiColor)],
+                startPoint: .top, endPoint: .bottom
+            ))
+        }
+        return AnyShapeStyle(Color(color.uiColor))
+    }
+
+    private var transformCard: some View {
+        HStack(spacing: 8) {
             Toggle("智能换底色", isOn: Binding(
                 get: { viewModel.document.replaceBackground },
                 set: { viewModel.setReplaceBackground($0) }
             ))
-            .font(.subheadline)
+            .font(.subheadline.weight(.medium))
             Spacer()
             Button { viewModel.rotate90() } label: {
                 Label("旋转", systemImage: "rotate.right")
@@ -200,12 +325,14 @@ struct ContentView: View {
             .buttonStyle(.bordered)
             .controlSize(.small)
         }
+        .padding(12)
+        .cardStyle()
     }
 
-    private var formatRow: some View {
+    private var exportSettingsCard: some View {
         VStack(spacing: 10) {
             HStack {
-                Text("导出格式").font(.subheadline)
+                Text("导出格式").font(.subheadline.weight(.medium))
                 Spacer()
                 Picker("格式", selection: Binding(
                     get: { viewModel.document.exportFormat },
@@ -222,6 +349,8 @@ struct ContentView: View {
             ))
             .font(.subheadline)
         }
+        .padding(12)
+        .cardStyle()
     }
 
     private var fileLimitText: String {
@@ -229,37 +358,72 @@ struct ContentView: View {
         return "（≤ \(limit) KB）"
     }
 
-    private var exportRow: some View {
+    private var actionRow: some View {
         HStack(spacing: 10) {
-            Button("拍照") { showCamera = true }
-                .buttonStyle(.bordered)
-            Button("相册") { showPhotoPicker = true }
-                .buttonStyle(.bordered)
+            Button(action: openCamera) {
+                Image(systemName: "camera.fill").font(.title3)
+                    .frame(width: 46, height: 46)
+            }
+            .buttonStyle(.bordered)
+            .controlSize(.large)
+            Button { showPhotoPicker = true } label: {
+                Image(systemName: "photo.on.rectangle").font(.title3)
+                    .frame(width: 46, height: 46)
+            }
+            .buttonStyle(.bordered)
+            .controlSize(.large)
             Button {
                 Task { await viewModel.export() }
             } label: {
-                Text("生成证件照").frame(maxWidth: .infinity)
+                HStack(spacing: 8) {
+                    if viewModel.isExporting {
+                        ProgressView().tint(.white)
+                    } else {
+                        Image(systemName: "wand.and.stars")
+                    }
+                    Text("生成证件照").font(.headline)
+                }
+                .frame(maxWidth: .infinity, minHeight: 46)
             }
             .buttonStyle(.borderedProminent)
-            .disabled(!viewModel.hasPhoto || viewModel.isProcessing)
+            .disabled(!viewModel.hasPhoto || viewModel.isProcessing || viewModel.isExporting)
         }
-        .padding(.top, 4)
+        .padding(.top, 2)
     }
 
     @ViewBuilder
     private var toastView: some View {
         if let toast = viewModel.toastMessage {
             Text(toast)
-                .font(.caption)
-                .padding(10)
+                .font(.caption.weight(.medium))
+                .multilineTextAlignment(.center)
+                .padding(.horizontal, 14)
+                .padding(.vertical, 9)
                 .background(.regularMaterial, in: Capsule())
+                .padding(.horizontal, 16)
                 .padding(.top, 8)
                 .onAppear {
-                    DispatchQueue.main.asyncAfter(deadline: .now() + 3) {
+                    DispatchQueue.main.asyncAfter(deadline: .now() + 3.2) {
                         viewModel.toastMessage = nil
                     }
                 }
         }
+    }
+}
+
+private struct CardStyleModifier: ViewModifier {
+    func body(content: Content) -> some View {
+        content
+            .background(Color(uiColor: .secondarySystemGroupedBackground),
+                        in: RoundedRectangle(cornerRadius: 14))
+            .overlay(RoundedRectangle(cornerRadius: 14)
+                .stroke(Color.secondary.opacity(0.12), lineWidth: 0.6))
+    }
+}
+
+private extension View {
+    func cardStyle() -> some View {
+        modifier(CardStyleModifier())
     }
 }
 
@@ -270,21 +434,28 @@ private struct ExportResultView: View {
 
     var body: some View {
         NavigationStack {
-            VStack(spacing: 20) {
+            VStack(spacing: 16) {
                 if let image = viewModel.exportedImage {
                     Image(uiImage: image)
                         .resizable()
                         .scaledToFit()
-                        .frame(maxHeight: 360)
-                        .background(Color.secondary.opacity(0.12))
+                        .frame(maxHeight: 340)
                         .clipShape(RoundedRectangle(cornerRadius: 10))
+                        .shadow(color: .black.opacity(0.15), radius: 10, y: 4)
                 }
-                if let data = viewModel.exportedData {
-                    Text("\(viewModel.document.size.name) · \(viewModel.document.size.pixelDescription) · \(data.count / 1024) KB")
-                        .font(.subheadline)
-                        .foregroundStyle(.secondary)
+                VStack(spacing: 6) {
+                    Text("证件照已生成")
+                        .font(.headline)
+                    if let data = viewModel.exportedData {
+                        Text("\(viewModel.document.size.name) · \(viewModel.document.size.pixelDescription) · \(Int(viewModel.document.size.dpi))dpi · \(data.count / 1024) KB")
+                            .font(.caption)
+                            .foregroundStyle(.secondary)
+                        Text(viewModel.exportedFileName)
+                            .font(.caption2)
+                            .foregroundStyle(.tertiary)
+                    }
                 }
-                HStack(spacing: 14) {
+                HStack(spacing: 12) {
                     Button("保存到相册") {
                         Task { await viewModel.saveToPhotos() }
                     }
@@ -292,8 +463,11 @@ private struct ExportResultView: View {
                     Button("分享") { showShare = true }
                         .buttonStyle(.bordered)
                 }
+                Button("继续调整") { dismiss() }
+                    .font(.subheadline)
+                    .foregroundStyle(.secondary)
             }
-            .padding()
+            .padding(20)
             .navigationTitle("生成完成")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
